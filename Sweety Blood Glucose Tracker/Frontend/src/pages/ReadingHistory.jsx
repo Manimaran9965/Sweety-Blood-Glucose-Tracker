@@ -168,10 +168,13 @@ function ReadingHistory() {
                         Readings
                     </button>
 
-                    <button className="menu-item" disabled>
-                        <ChartNoAxesCombined size={20} />
-                        Reports
-                    </button>
+                    <button
+                     className="menu-item"
+                     onClick={() => navigate("/reports")}
+>
+                      <ChartNoAxesCombined size={20} />
+                      Reports
+                   </button>
 
                 </nav>
 

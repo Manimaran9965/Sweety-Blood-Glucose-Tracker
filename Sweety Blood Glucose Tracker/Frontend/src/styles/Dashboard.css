@@ -273,3 +273,30 @@
         padding: 15px;
     }
 }
+
+.dashboard-success-message {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dashboard-success-message button {
+    background: transparent;
+    border: none;
+    color: #166534;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.empty-glucose .add-reading-btn {
+    margin-top: 10px;
+}

@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import {
     HeartPulse,
@@ -38,6 +38,7 @@ const slotLabels = {
 function Dashboard() {
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     const today = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
@@ -46,7 +47,14 @@ function Dashboard() {
         day: "2-digit"
     }).format(new Date());
 
-    const [selectedDate, setSelectedDate] = useState(today);
+    const [selectedDate, setSelectedDate] = useState(
+        location.state?.selectedDate || today
+    );
+
+    const [success, setSuccess] = useState(
+        location.state?.message || ""
+    );
+
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -73,7 +81,9 @@ function Dashboard() {
                     }
                 );
 
-                setReport(response.data.report);
+                if (!controller.signal.aborted) {
+                    setReport(response.data.report);
+                }
 
             } catch (error) {
 
@@ -129,44 +139,63 @@ function Dashboard() {
 
         <div className="dashboard-container">
 
+            {/* Sidebar */}
+
             <aside className="sidebar">
 
                 <div className="sidebar-brand">
+
                     <HeartPulse size={30} />
+
                     <h2>Sweety.</h2>
+
                 </div>
 
                 <nav className="sidebar-menu">
 
-                    <button className="menu-item active">
-                        <LayoutDashboard size={20} />
-                        Dashboard
-                    </button>
+    {/* Dashboard */}
+    <button
+        className="menu-item active"
+        onClick={() => navigate("/dashboard")}
+    >
+        <LayoutDashboard size={20} />
+        Dashboard
+    </button>
 
-                    <button
-                        className="menu-item"
-                        onClick={() => navigate("/readings")}
-                    >
-                        <Droplets size={20} />
-                        Readings
-                    </button>
+    {/* Readings */}
+    <button
+        className="menu-item"
+        onClick={() => navigate("/readings")}
+    >
+        <Droplets size={20} />
+        Readings
+    </button>
 
-                    <button className="menu-item" disabled>
-                        <ChartNoAxesCombined size={20} />
-                        Reports
-                    </button>
+    {/* Reports */}
+    <button
+        className="menu-item"
+        onClick={() => navigate("/reports")}
+    >
+        <ChartNoAxesCombined size={20} />
+        Reports
+    </button>
 
-                </nav>
+</nav>
 
                 <button
                     className="logout-button"
                     onClick={handleLogout}
                 >
+
                     <LogOut size={20} />
+
                     Logout
+
                 </button>
 
             </aside>
+
+            {/* Main Dashboard */}
 
             <main className="dashboard-content">
 
@@ -179,6 +208,31 @@ function Dashboard() {
                     </p>
 
                 </header>
+
+                {/* Success Message */}
+
+                {success && (
+
+                    <div
+                        className="dashboard-success-message"
+                        role="status"
+                    >
+
+                        <span>{success}</span>
+
+                        <button
+                            type="button"
+                            aria-label="Dismiss success message"
+                            onClick={() => setSuccess("")}
+                        >
+                            ×
+                        </button>
+
+                    </div>
+
+                )}
+
+                {/* Dashboard Toolbar */}
 
                 <div className="dashboard-toolbar">
 
@@ -195,42 +249,65 @@ function Dashboard() {
                             max={today}
                             required
                             onChange={(e) => {
+
                                 if (
                                     e.target.value &&
                                     e.target.value <= today
                                 ) {
+
                                     setSelectedDate(e.target.value);
+                                    setSuccess("");
+
                                 }
                             }}
                         />
 
                     </div>
 
+                    {/* Open Add Reading Form */}
+
                     <button
                         className="add-reading-btn"
-                        onClick={() => navigate("/readings")}
+                        onClick={() => navigate("/readings/add")}
                     >
+
                         <Plus size={20} />
+
                         Add Reading
+
                     </button>
 
                 </div>
 
+                {/* Error Message */}
+
                 {error && (
+
                     <div className="error-message" role="alert">
+
                         {error}
+
                     </div>
+
                 )}
+
+                {/* Loading State */}
 
                 {loading ? (
 
-                    <p role="status">Loading glucose data...</p>
+                    <p role="status">
+                        Loading glucose data...
+                    </p>
 
                 ) : !error && report ? (
 
                     <>
 
+                        {/* Statistics Cards */}
+
                         <div className="stats-grid">
+
+                            {/* Highest Glucose */}
 
                             <div className="stat-card">
 
@@ -238,11 +315,15 @@ function Dashboard() {
 
                                 <p>Highest Glucose</p>
 
-                                <h2>{report.highest ?? "--"}</h2>
+                                <h2>
+                                    {report.highest ?? "--"}
+                                </h2>
 
                                 <span>mg/dL</span>
 
                             </div>
+
+                            {/* Lowest Glucose */}
 
                             <div className="stat-card">
 
@@ -250,11 +331,15 @@ function Dashboard() {
 
                                 <p>Lowest Glucose</p>
 
-                                <h2>{report.lowest ?? "--"}</h2>
+                                <h2>
+                                    {report.lowest ?? "--"}
+                                </h2>
 
                                 <span>mg/dL</span>
 
                             </div>
+
+                            {/* Average Glucose */}
 
                             <div className="stat-card">
 
@@ -272,19 +357,25 @@ function Dashboard() {
 
                             </div>
 
+                            {/* Total Readings */}
+
                             <div className="stat-card">
 
                                 <ClipboardList size={25} />
 
                                 <p>Total Readings</p>
 
-                                <h2>{report.count ?? 0}</h2>
+                                <h2>
+                                    {report.count ?? 0}
+                                </h2>
 
                                 <span>Readings</span>
 
                             </div>
 
                         </div>
+
+                        {/* Glucose Chart */}
 
                         <div className="overview-card">
 
@@ -357,6 +448,19 @@ function Dashboard() {
                                         Add a glucose reading for this date.
                                     </p>
 
+                                    <button
+                                        className="add-reading-btn"
+                                        onClick={() =>
+                                            navigate("/readings/add")
+                                        }
+                                    >
+
+                                        <Plus size={18} />
+
+                                        Add Reading
+
+                                    </button>
+
                                 </div>
 
                             )}
@@ -370,6 +474,7 @@ function Dashboard() {
             </main>
 
         </div>
+
     );
 }
 
