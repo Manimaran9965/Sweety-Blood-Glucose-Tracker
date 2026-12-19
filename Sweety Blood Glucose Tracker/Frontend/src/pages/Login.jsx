@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
     HeartPulse,
     Mail,
@@ -181,7 +182,7 @@ function Login() {
 
                     <p className="register-text">
                         Don't have an account?{" "}
-                        <span>Create account</span>
+                        <Link to="/register">Create account</Link>
                     </p>
 
                 </div>

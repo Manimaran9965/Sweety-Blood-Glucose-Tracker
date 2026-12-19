@@ -217,3 +217,15 @@
         font-size: 30px;
     }
 }
+
+
+.register-text a {
+    color: #0f766e;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.register-text a:hover {
+    text-decoration: underline;
+}
