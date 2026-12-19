@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     HeartPulse,
     Mail,
@@ -21,6 +21,7 @@ function Login() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -37,7 +38,7 @@ function Login() {
 
             localStorage.setItem("token", response.data.token);
 
-            setSuccess("Login successful!");
+            navigate("/dashboard", { replace: true });
 
         } catch (error) {
             setError(
