@@ -559,15 +559,62 @@ The demonstration video showcases the core functionality of the Sweety Blood Glu
 - Input validation
 - Daily, MTD and monthly reports
 
-[Watch Project Demonstration Video](PASTE_YOUR_GOOGLE_DRIVE_LINK_HERE)
+[Watch Project Demonstration Video](https://drive.google.com/file/d/1-0_nX9tySrK81q3Mkz55i_mAhPoJwYKt/view?usp=drive_link)
 
 
 
-## Future Enhancements
 
-- Password reset functionality
-- Email notifications
-- PDF and Excel report exports
-- Advanced glucose trend visualization
-- Additional integration and end-to-end tests
-- Cloud deployment
+## Docker Compose Support
+
+Docker configuration is included to simplify application setup and deployment.
+
+Separate containers for React frontend, Node.js backend and PostgreSQL.
+
+Automatic database schema initialization.
+
+Persistent database storage using Docker volumes.
+
+Environment-based configuration.
+
+Single-command application startup.
+
+Run Using Docker
+
+Configure the environment variables using .env.example, then execute:
+
+docker compose up -d --build
+
+Application URLs:
+
+Frontend: http://localhost:5173
+
+Backend: http://localhost:5000
+
+To stop the containers:
+
+docker compose down
+
+Note: Docker configuration has been implemented but has not been runtime-tested. Docker runtime verification is planned as a future improvement.
+
+
+## 🔷 Future Enhancements
+
+- **Forgot Password and Password Reset:** Allow users to securely reset forgotten passwords through email verification and time-limited reset links.
+
+- **SMTP Email Integration:** Integrate SMTP services to send password reset emails, reminders and important account notifications.
+
+- **Glucose Measurement Reminders:** Send scheduled notifications to remind users to measure and record their blood glucose levels.
+
+- **Missed Reading Notifications:** Automatically remind users when they have not completed their scheduled daily glucose readings.
+
+- **Abnormal Glucose Alerts:** Automatically notify users when their glucose readings fall outside clinician-defined target ranges.
+
+- **Doctor Notification System:** Automatically send alerts to assigned doctors when abnormal glucose readings are detected, with patient consent.
+
+- **Doctor Dashboard:** Introduce a dedicated doctor role to monitor assigned patients, review glucose history and analyze reports.
+
+- **PDF and Excel Report Export:** Allow users to download glucose reports and share them with healthcare professionals.
+
+- **Docker Runtime Verification:** Complete Docker container testing and production deployment verification.
+
+- **Advanced Analytics:** Provide weekly and yearly glucose trends and personalized health insights.

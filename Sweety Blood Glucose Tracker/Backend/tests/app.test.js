@@ -1,5 +1,4 @@
-
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 jest.mock("../src/config/db", () => ({
     query: jest.fn(),
