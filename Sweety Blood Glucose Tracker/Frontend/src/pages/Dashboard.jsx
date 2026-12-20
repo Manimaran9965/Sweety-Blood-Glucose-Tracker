@@ -39,6 +39,29 @@ function Dashboard() {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const [user] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem("user") || "{}");
+        } catch {
+            return {};
+        }
+    });
+    const [showWelcomeAnimation, setShowWelcomeAnimation] = useState(
+        () => sessionStorage.getItem("sweetyWelcomePending") === "true"
+    );
+    const userName = user?.name?.trim() || "there";
+
+    useEffect(() => {
+        if (!showWelcomeAnimation) return;
+
+        sessionStorage.removeItem("sweetyWelcomePending");
+        const timer = window.setTimeout(
+            () => setShowWelcomeAnimation(false),
+            2600
+        );
+
+        return () => window.clearTimeout(timer);
+    }, [showWelcomeAnimation]);
 
     const today = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
@@ -122,6 +145,8 @@ function Dashboard() {
     const handleLogout = () => {
 
         localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        sessionStorage.removeItem("sweetyWelcomePending");
 
         navigate("/", { replace: true });
     };
@@ -138,6 +163,16 @@ function Dashboard() {
     return (
 
         <div className="dashboard-container">
+
+            {showWelcomeAnimation && (
+                <div className="welcome-animation" role="status" aria-live="polite">
+                    <div className="welcome-animation-card">
+                        <HeartPulse size={34} />
+                        <span>Welcome back</span>
+                        <strong>{userName}</strong>
+                    </div>
+                </div>
+            )}
 
             {/* Sidebar */}
 
@@ -201,7 +236,7 @@ function Dashboard() {
 
                 <header className="dashboard-header">
 
-                    <h1>Welcome back!</h1>
+                    <h1>Welcome back, {userName}!</h1>
 
                     <p>
                         Monitor and manage your blood glucose readings.

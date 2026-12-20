@@ -11,7 +11,9 @@ import {
     Plus,
     Pencil,
     Trash2,
-    CalendarDays
+    CalendarDays,
+    ChevronLeft,
+    ChevronRight
 } from "lucide-react";
 
 import api from "../api/axios";
@@ -36,6 +38,8 @@ function ReadingHistory() {
     const [deletingId, setDeletingId] = useState(null);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
     useEffect(() => {
 
@@ -99,6 +103,12 @@ function ReadingHistory() {
             setReadings((previous) =>
                 previous.filter((reading) => reading.id !== id)
             );
+            const remainingCount = filteredReadings.length - 1;
+            const lastPage = Math.max(
+                1,
+                Math.ceil(remainingCount / pageSize)
+            );
+            setCurrentPage((page) => Math.min(page, lastPage));
 
             setSuccess("Reading deleted successfully.");
 
@@ -130,6 +140,16 @@ function ReadingHistory() {
             (reading) => reading.reading_date === selectedDate
         )
         : readings;
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredReadings.length / pageSize)
+    );
+    const safeCurrentPage = Math.min(currentPage, totalPages);
+    const pageStart = (safeCurrentPage - 1) * pageSize;
+    const paginatedReadings = filteredReadings.slice(
+        pageStart,
+        pageStart + pageSize
+    );
 
     const formatDate = (date) => {
         return new Date(`${date}T00:00:00`).toLocaleDateString(
@@ -210,14 +230,18 @@ function ReadingHistory() {
                             type="date"
                             aria-label="Filter readings by date"
                             value={selectedDate}
-                            onChange={(e) =>
-                                setSelectedDate(e.target.value)
-                            }
+                            onChange={(e) => {
+                                setSelectedDate(e.target.value);
+                                setCurrentPage(1);
+                            }}
                         />
 
                         <button
                             className="clear-filter"
-                            onClick={() => setSelectedDate("")}
+                            onClick={() => {
+                                setSelectedDate("");
+                                setCurrentPage(1);
+                            }}
                         >
                             All dates
                         </button>
@@ -295,7 +319,7 @@ function ReadingHistory() {
 
                                 <tbody>
 
-                                    {filteredReadings.map((reading) => (
+                                    {paginatedReadings.map((reading) => (
 
                                         <tr key={reading.id}>
 
@@ -362,6 +386,84 @@ function ReadingHistory() {
 
                         </div>
 
+                    )}
+
+                    {filteredReadings.length > 0 && (
+                        <nav className="pagination" aria-label="Reading history pagination">
+                            <label className="pagination-page-size">
+                                Rows
+                                <select
+                                    value={pageSize}
+                                    onChange={(event) => {
+                                        setPageSize(Number(event.target.value));
+                                        setCurrentPage(1);
+                                    }}
+                                >
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </label>
+
+                            <button
+                                type="button"
+                                className="pagination-button"
+                                aria-label="Previous page"
+                                disabled={safeCurrentPage === 1}
+                                onClick={() =>
+                                    setCurrentPage((page) =>
+                                        Math.max(1, page - 1)
+                                    )
+                                }
+                            >
+                                <ChevronLeft size={18} />
+                            </button>
+
+                            {Array.from(
+                                { length: totalPages },
+                                (_, index) => index + 1
+                            ).map((page) => (
+                                <button
+                                    key={page}
+                                    type="button"
+                                    className={`pagination-page ${
+                                        page === safeCurrentPage ? "active" : ""
+                                    }`}
+                                    aria-current={
+                                        page === safeCurrentPage
+                                            ? "page"
+                                            : undefined
+                                    }
+                                    onClick={() => setCurrentPage(page)}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+
+                            <button
+                                type="button"
+                                className="pagination-button"
+                                aria-label="Next page"
+                                disabled={safeCurrentPage === totalPages}
+                                onClick={() =>
+                                    setCurrentPage((page) =>
+                                        Math.min(totalPages, page + 1)
+                                    )
+                                }
+                            >
+                                <ChevronRight size={18} />
+                            </button>
+
+                            <span className="pagination-summary">
+                                {pageStart + 1}–
+                                {Math.min(
+                                    pageStart + pageSize,
+                                    filteredReadings.length
+                                )}{" "}
+                                of {filteredReadings.length}
+                            </span>
+                        </nav>
                     )}
 
                 </div>

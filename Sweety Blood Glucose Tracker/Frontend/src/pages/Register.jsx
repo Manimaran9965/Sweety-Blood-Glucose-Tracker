@@ -73,9 +73,14 @@ function Register() {
             <div className="login-banner">
 
                 <div className="brand">
-                    <HeartPulse size={36} />
+                    <span className="brand-icon">
+                        <HeartPulse size={27} strokeWidth={2.2} />
+                    </span>
                     <h1>Sweety.</h1>
                 </div>
+
+                <div className="banner-orb banner-orb-one" />
+                <div className="banner-orb banner-orb-two" />
 
                 <div className="banner-content">
 
@@ -91,6 +96,10 @@ function Register() {
                         Create your account and start tracking
                         your daily blood glucose readings.
                     </p>
+
+                    <div className="health-pulse" aria-hidden="true">
+                        <span />
+                    </div>
 
                 </div>
 

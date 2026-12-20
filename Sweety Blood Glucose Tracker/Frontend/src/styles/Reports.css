@@ -280,4 +280,49 @@
     .report-slot-info h3 {
         font-size: 13px;
     }
+
+    .report-date-filter,
+    .report-date-filter label {
+        width: 100%;
+    }
+
+    .report-date-filter {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .report-date-filter input {
+        width: 100%;
+    }
+
+    .report-detail-card {
+        padding: 18px;
+        margin-top: 18px;
+    }
+
+    .report-slot-row {
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    .report-slot-value strong {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 420px) {
+    .report-slot-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .report-slot-info {
+        min-width: calc(100% - 58px);
+    }
+
+    .report-slot-value {
+        width: 100%;
+        padding-left: 58px;
+    }
 }

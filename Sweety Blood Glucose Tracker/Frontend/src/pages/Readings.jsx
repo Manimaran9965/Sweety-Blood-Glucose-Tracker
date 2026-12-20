@@ -83,15 +83,19 @@ function Readings() {
 
         const controller = new AbortController();
 
-        setError("");
-        setFetchFailed(false);
+        queueMicrotask(() => {
+            setError("");
+            setFetchFailed(false);
+        });
 
         if (!isEdit) {
 
-            setDate(today);
-            setTimeSlot("");
-            setGlucose("");
-            setFetching(false);
+            queueMicrotask(() => {
+                setDate(today);
+                setTimeSlot("");
+                setGlucose("");
+                setFetching(false);
+            });
 
             return;
         }
@@ -326,7 +330,7 @@ function Readings() {
 
                     <button
                         className="menu-item"
-                        disabled
+                        onClick={() => navigate("/reports")}
                     >
 
                         <ChartNoAxesCombined size={20} />

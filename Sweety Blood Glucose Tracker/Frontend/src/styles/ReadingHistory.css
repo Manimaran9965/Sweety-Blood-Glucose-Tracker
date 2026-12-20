@@ -173,6 +173,64 @@
     color: #334155;
 }
 
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 18px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.pagination-button,
+.pagination-page {
+    height: 36px;
+    min-width: 36px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid #dbe2e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    cursor: pointer;
+}
+
+.pagination-page.active {
+    border-color: #0f766e;
+    background: #0f766e;
+    color: #fff;
+}
+
+.pagination-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.pagination-summary {
+    margin-left: 8px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.pagination-page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-right: 4px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.pagination-page-size select {
+    height: 36px;
+    border: 1px solid #dbe2e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    padding: 0 8px;
+}
+
 @media (max-width: 600px) {
 
     .history-toolbar {
@@ -182,6 +240,12 @@
 
     .history-filter {
         flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .history-filter input {
+        min-width: 0;
+        flex: 1;
     }
 
     .history-card-header {
@@ -191,5 +255,21 @@
     .history-table th,
     .history-table td {
         padding: 15px;
+    }
+
+    .pagination {
+        padding: 14px 10px;
+    }
+
+    .pagination-summary {
+        width: 100%;
+        margin: 4px 0 0;
+        text-align: center;
+    }
+
+    .pagination-page-size {
+        width: 100%;
+        justify-content: center;
+        margin: 0 0 4px;
     }
 }
