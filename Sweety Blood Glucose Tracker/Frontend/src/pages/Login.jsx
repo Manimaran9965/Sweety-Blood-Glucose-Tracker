@@ -56,9 +56,14 @@ function Login() {
             <div className="login-banner">
 
                 <div className="brand">
-                    <HeartPulse size={36} />
+                    <span className="brand-icon">
+                        <HeartPulse size={27} strokeWidth={2.2} />
+                    </span>
                     <h1>Sweety.</h1>
                 </div>
+
+                <div className="banner-orb banner-orb-one" />
+                <div className="banner-orb banner-orb-two" />
 
                 <div className="banner-content">
                     <span className="banner-label">
@@ -73,6 +78,10 @@ function Login() {
                         Track your blood glucose, understand
                         your trends and manage your daily readings.
                     </p>
+
+                    <div className="health-pulse" aria-hidden="true">
+                        <span />
+                    </div>
                 </div>
 
                 <div className="banner-footer">
