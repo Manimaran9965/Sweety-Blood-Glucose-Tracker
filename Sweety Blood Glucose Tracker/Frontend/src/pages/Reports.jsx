@@ -66,6 +66,11 @@ function Reports() {
 
     const [reportType, setReportType] = useState("daily");
     const [selectedDate, setSelectedDate] = useState(today);
+    const [mtdStartDate, setMtdStartDate] = useState(
+        today.slice(0, 7) + "-01"
+    );
+    const [mtdEndDate, setMtdEndDate] = useState(today);
+    const [selectedMonth, setSelectedMonth] = useState(today.slice(0, 7));
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -84,12 +89,16 @@ function Reports() {
 
             try {
 
+                const params = reportType === "daily"
+                    ? { date: selectedDate }
+                    : reportType === "mtd"
+                        ? { start_date: mtdStartDate, end_date: mtdEndDate }
+                        : { month: selectedMonth };
+
                 const response = await api.get(
                     `/reports/${reportType}`,
                     {
-                        params: {
-                            date: selectedDate
-                        },
+                        params,
                         signal: controller.signal
                     }
                 );
@@ -128,7 +137,14 @@ function Reports() {
 
         return () => controller.abort();
 
-    }, [reportType, selectedDate, navigate]);
+    }, [
+        reportType,
+        selectedDate,
+        mtdStartDate,
+        mtdEndDate,
+        selectedMonth,
+        navigate
+    ]);
 
     const handleLogout = () => {
 
@@ -153,13 +169,13 @@ function Reports() {
     const reportTitle = {
         daily: "Daily glucose report",
         mtd: "Month-to-date glucose report",
-        monthly: "Previous month glucose report"
+        monthly: "Monthly glucose report"
     };
 
     const reportDescription = {
         daily: "Measurements recorded on the selected date.",
-        mtd: "Measurements from the first day of the month to the selected date.",
-        monthly: "Measurements recorded during the complete previous month."
+        mtd: "Measurements recorded between the selected start and end dates.",
+        monthly: "Measurements recorded during the complete selected month."
     };
 
     const stats = [
@@ -283,30 +299,71 @@ function Reports() {
 
                     </div>
 
-                    <div className="report-date-filter">
+                    {reportType === "daily" && (
+                        <div className="report-date-filter">
+                            <label htmlFor="report-date">
+                                <CalendarDays size={18} />
+                                Select date
+                            </label>
+                            <input
+                                id="report-date"
+                                type="date"
+                                value={selectedDate}
+                                max={today}
+                                onChange={(e) => {
+                                    if (e.target.value && e.target.value <= today) {
+                                        setSelectedDate(e.target.value);
+                                    }
+                                }}
+                            />
+                        </div>
+                    )}
 
-                        <label htmlFor="report-date">
-                            <CalendarDays size={18} />
-                            Select date
-                        </label>
+                    {reportType === "mtd" && (
+                        <div className="report-date-range">
+                            <label htmlFor="mtd-start-date">
+                                From
+                                <input
+                                    id="mtd-start-date"
+                                    type="date"
+                                    value={mtdStartDate}
+                                    max={mtdEndDate || today}
+                                    onChange={(e) => setMtdStartDate(e.target.value)}
+                                />
+                            </label>
+                            <label htmlFor="mtd-end-date">
+                                To
+                                <input
+                                    id="mtd-end-date"
+                                    type="date"
+                                    value={mtdEndDate}
+                                    min={mtdStartDate}
+                                    max={today}
+                                    onChange={(e) => setMtdEndDate(e.target.value)}
+                                />
+                            </label>
+                        </div>
+                    )}
 
-                        <input
-                            id="report-date"
-                            type="date"
-                            value={selectedDate}
-                            max={today}
-                            onChange={(e) => {
-
-                                if (
-                                    e.target.value &&
-                                    e.target.value <= today
-                                ) {
-                                    setSelectedDate(e.target.value);
-                                }
-                            }}
-                        />
-
-                    </div>
+                    {reportType === "monthly" && (
+                        <div className="report-date-filter">
+                            <label htmlFor="report-month">
+                                <CalendarDays size={18} />
+                                Select month
+                            </label>
+                            <input
+                                id="report-month"
+                                type="month"
+                                value={selectedMonth}
+                                max={today.slice(0, 7)}
+                                onChange={(e) => {
+                                    if (e.target.value) {
+                                        setSelectedMonth(e.target.value);
+                                    }
+                                }}
+                            />
+                        </div>
+                    )}
 
                 </section>
 

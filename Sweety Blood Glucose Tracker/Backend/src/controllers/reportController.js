@@ -106,27 +106,36 @@ async function getDailyReport(req, res) {
 async function getMTDReport(req, res) {
     try {
         const userId = req.user.id;
-        const { date } = req.query;
+        const { date, start_date, end_date } = req.query;
+        const rangeStart = start_date || (
+            typeof date === "string" ? date.slice(0, 7) + "-01" : undefined
+        );
+        const rangeEnd = end_date || date;
 
         // Validate date format
         if (
-            typeof date !== "string" ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(date)
+            typeof rangeStart !== "string" ||
+            typeof rangeEnd !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(rangeStart) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(rangeEnd)
         ) {
             return res.status(400).json({
-                message: "Please provide a valid date in YYYY-MM-DD format."
+                message: "Please provide valid start and end dates in YYYY-MM-DD format."
             });
         }
 
-        const selectedDate = new Date(date + "T00:00:00Z");
+        const startDateValue = new Date(rangeStart + "T00:00:00Z");
+        const endDateValue = new Date(rangeEnd + "T00:00:00Z");
 
         if (
-            Number.isNaN(selectedDate.getTime()) ||
-            selectedDate.toISOString().slice(0, 10) !== date ||
-            date.startsWith("0000")
+            Number.isNaN(startDateValue.getTime()) ||
+            Number.isNaN(endDateValue.getTime()) ||
+            startDateValue.toISOString().slice(0, 10) !== rangeStart ||
+            endDateValue.toISOString().slice(0, 10) !== rangeEnd ||
+            rangeStart > rangeEnd
         ) {
             return res.status(400).json({
-                message: "Please provide a valid date."
+                message: "Please provide a valid date range."
             });
         }
 
@@ -138,14 +147,11 @@ async function getMTDReport(req, res) {
             day: "2-digit"
         }).format(new Date());
 
-        if (date > today) {
+        if (rangeEnd > today) {
             return res.status(400).json({
-                message: "Date cannot be in the future."
+                message: "End date cannot be in the future."
             });
         }
-
-        // Get first day of the selected month
-        const startDate = date.slice(0, 7) + "-01";
 
         // Calculate statistics using PostgreSQL
         const result = await pool.query(
@@ -157,7 +163,7 @@ async function getMTDReport(req, res) {
              FROM readings
              WHERE user_id = $1
              AND reading_date BETWEEN $2 AND $3`,
-            [userId, startDate, date]
+            [userId, rangeStart, rangeEnd]
         );
 
         const stats = result.rows[0];
@@ -165,8 +171,8 @@ async function getMTDReport(req, res) {
         return res.status(200).json({
             message: "Month-to-date report retrieved successfully.",
             report: {
-                start_date: startDate,
-                end_date: date,
+                start_date: rangeStart,
+                end_date: rangeEnd,
                 highest: stats.highest,
                 lowest: stats.lowest,
                 average: stats.average === null
@@ -191,28 +197,34 @@ async function getMTDReport(req, res) {
 async function getMonthlyReport(req, res) {
     try {
         const userId = req.user.id;
-        const { date } = req.query;
+        const { date, month } = req.query;
+        const selectedMonth = month || date?.slice(0, 7);
 
         // Validate date format
         if (
-            typeof date !== "string" ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(date)
+            typeof selectedMonth !== "string" ||
+            !/^\d{4}-\d{2}$/.test(selectedMonth)
         ) {
             return res.status(400).json({
-                message: "Please provide a valid date in YYYY-MM-DD format."
+                message: "Please provide a valid month in YYYY-MM format."
             });
         }
 
-        const selectedDate = new Date(date + "T00:00:00Z");
+        const monthStart = new Date(selectedMonth + "-01T00:00:00Z");
+        const nextMonth = new Date(monthStart);
+        nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+        const monthEnd = new Date(nextMonth);
+        monthEnd.setUTCDate(0);
+        const startDate = monthStart.toISOString().slice(0, 10);
+        const endDate = monthEnd.toISOString().slice(0, 10);
 
         if (
-            Number.isNaN(selectedDate.getTime()) ||
-            selectedDate.toISOString().slice(0, 10) !== date ||
-            date.startsWith("0000") ||
-            date.slice(0, 7) === "0001-01"
+            Number.isNaN(monthStart.getTime()) ||
+            monthStart.toISOString().slice(0, 7) !== selectedMonth ||
+            selectedMonth.startsWith("0000")
         ) {
             return res.status(400).json({
-                message: "Please provide a valid date."
+                message: "Please provide a valid month."
             });
         }
 
@@ -224,25 +236,13 @@ async function getMonthlyReport(req, res) {
             day: "2-digit"
         }).format(new Date());
 
-        if (date > today) {
+        if (startDate > today) {
             return res.status(400).json({
-                message: "Date cannot be in the future."
+                message: "Month cannot be in the future."
             });
         }
 
-        // First day of the previous month
-        const start = new Date(selectedDate);
-        start.setUTCDate(1);
-        start.setUTCMonth(start.getUTCMonth() - 1);
-
-        // Last day of the previous month
-        const end = new Date(selectedDate);
-        end.setUTCDate(0);
-
-        const startDate = start.toISOString().slice(0, 10);
-        const endDate = end.toISOString().slice(0, 10);
-
-        // Calculate previous month statistics
+        // Calculate selected month statistics
         const result = await pool.query(
             `SELECT
                 MAX(glucose_value) AS highest,

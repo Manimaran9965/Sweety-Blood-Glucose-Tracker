@@ -559,7 +559,7 @@ The demonstration video showcases the core functionality of the Sweety Blood Glu
 - Input validation
 - Daily, MTD and monthly reports
 
-[Watch Project Demonstration Video](https://drive.google.com/file/d/1-0_nX9tySrK81q3Mkz55i_mAhPoJwYKt/view?usp=drive_link)
+[Watch Project Demonstration Video](https://drive.google.com/file/d/15nm49jwTbjG32qr6ea9JIFlBlV0pwVwl/view?usp=sharing)
 
 
 
